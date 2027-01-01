@@ -1,0 +1,87 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect to Voluspa",
+        "description": "Verify the app address before entering its API key. Use the internal app hostname or an HTTPS server you trust.",
+        "data": {
+          "url": "Voluspa URL",
+          "api_key": "API key"
+        }
+      },
+      "reconfigure": {
+        "title": "Connect to Voluspa",
+        "description": "Verify the app address before entering its API key. Use the internal app hostname or an HTTPS server you trust.",
+        "data": {
+          "url": "Voluspa URL",
+          "api_key": "API key"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Connect to Voluspa",
+        "description": "Verify the app address before entering its API key. Use the internal app hostname or an HTTPS server you trust.",
+        "data": {
+          "url": "Voluspa URL",
+          "api_key": "API key"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Cannot reach a ready Voluspa app. Check the URL and app logs.",
+      "invalid_auth": "Check the API key in the Voluspa app configuration.",
+      "invalid_url": "Enter an HTTP or HTTPS origin without a path, query or credentials."
+    },
+    "abort": {
+      "already_configured": "Voluspa is already configured.",
+      "reauth_successful": "API key updated.",
+      "reconfigure_successful": "Voluspa configuration updated."
+    }
+  },
+  "services": {
+    "start_session": {
+      "name": "Start session",
+      "description": "Start a recognition session with a saved profile or a camera.",
+      "fields": {
+        "profile": {
+          "name": "Profile"
+        },
+        "camera": {
+          "name": "Camera"
+        },
+        "initial_delay": {
+          "name": "Initial delay"
+        },
+        "interval": {
+          "name": "Interval"
+        },
+        "max_attempts": {
+          "name": "Max attempts"
+        },
+        "request_id": {
+          "name": "Request id"
+        }
+      }
+    },
+    "recognize": {
+      "name": "Recognize snapshot",
+      "description": "Queue a single image from an allowed camera.",
+      "fields": {
+        "camera": {
+          "name": "Camera"
+        },
+        "request_id": {
+          "name": "Request id"
+        }
+      }
+    },
+    "get_result": {
+      "name": "Get result",
+      "description": "Fetch a queued or completed result by event ID.",
+      "fields": {
+        "event_id": {
+          "name": "Event id"
+        }
+      }
+    }
+  }
+}
