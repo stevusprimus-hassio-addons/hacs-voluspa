@@ -55,12 +55,11 @@ class Client:
 
     async def capabilities(self):
         info = await self.request("GET", "capabilities", probe=True)
-        if info == {"detail": "Not Found"}:
-            # 0.6.4 authenticates before looking up an event. No capture is made.
-            if await self.request("GET", "events/" + "0" * 32, probe=True) == {
-                "detail": "Unknown event"
-            }:
-                return {"profiles": [], "cameras": []}
+        # 0.6.4 authenticates before looking up an event. No capture is made.
+        if info == {"detail": "Not Found"} and await self.request(
+            "GET", "events/" + "0" * 32, probe=True
+        ) == {"detail": "Unknown event"}:
+            return {"profiles": [], "cameras": []}
         if (
             isinstance(info, dict)
             and info.get("app") == DOMAIN

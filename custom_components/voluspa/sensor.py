@@ -1,5 +1,7 @@
 """Monitor camera results without persisting biometric details as attributes."""
 
+from typing import ClassVar
+
 from homeassistant.components.sensor import SensorDeviceClass, SensorEntity
 from homeassistant.const import EntityCategory, UnitOfTime
 from homeassistant.core import callback
@@ -14,7 +16,7 @@ class LastResult(SensorEntity):
     _attr_unique_id = "voluspa_last_result"
     _attr_should_poll = False
     _attr_device_class = SensorDeviceClass.ENUM
-    _attr_options = ["recognized", "unknown", "no_face", "failed"]
+    _attr_options: ClassVar[list[str]] = ["recognized", "unknown", "no_face", "failed"]
     _attr_entity_category = EntityCategory.DIAGNOSTIC
     _last_created = 0
 
