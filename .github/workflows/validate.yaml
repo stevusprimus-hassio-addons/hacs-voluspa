@@ -10,9 +10,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
+      # GitHub reports the license of the default branch. For the README-only
+      # bootstrap base verify the exact MIT license from app-voluspa instead.
+      - name: Verify the initial MIT license
+        if: github.event.pull_request.base.sha == '9ce3d46567b93cc22173be0bcf824ac81f94b96b'
+        run: echo '78ac53d9a7ab7cf940b5698007cc752f44968655ba185d39360a8b707bace9c3  LICENSE' | sha256sum -c -
       - uses: hacs/action@main
         with:
           category: integration
+          ignore: ${{ github.event.pull_request.base.sha == '9ce3d46567b93cc22173be0bcf824ac81f94b96b' && 'license' || '' }}
   hassfest:
     runs-on: ubuntu-latest
     steps:

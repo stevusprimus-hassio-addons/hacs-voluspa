@@ -35,15 +35,15 @@ async def run():
             return web.json_response({}, status=401)
         if request.path == "/v1/capabilities":
             return web.json_response(
-                dict(
-                    app="voluspa",
-                    api_version=1,
-                    cameras=["camera.front"],
-                    profiles=["door"],
-                )
+                {
+                    "app": "voluspa",
+                    "api_version": 1,
+                    "cameras": ["camera.front"],
+                    "profiles": ["door"],
+                }
             )
         if request.path == "/v1/events/" + EVENT:
-            return web.json_response(dict(event_id=EVENT, status="completed"))
+            return web.json_response({"event_id": EVENT, "status": "completed"})
         if request.method == "GET":
             return web.json_response({"detail": "Unknown event"}, status=404)
         data = (
@@ -53,7 +53,7 @@ async def run():
         )
         posts.append((request.path, data))
         return web.json_response(
-            dict(event_id=EVENT, request_id=data["request_id"]), status=202
+            {"event_id": EVENT, "request_id": data["request_id"]}, status=202
         )
 
     app = web.Application()
@@ -64,9 +64,13 @@ async def run():
     try:
         flow = hass.config_entries.flow
         step = await flow.async_init("voluspa", context={"source": "user"})
-        info = dict(url="http://127.0.0.1:8787", api_key=KEY)
+        info = {"url": "http://127.0.0.1:8787", "api_key": KEY}
         bad = await flow.async_configure(step["flow_id"], {**info, "api_key": "w" * 32})
         assert bad["errors"]["api_key"] == "invalid_auth", bad
+        invalid = await flow.async_configure(
+            step["flow_id"], {**info, "url": info["url"] + "/untrusted/path"}
+        )
+        assert invalid["errors"]["url"] == "invalid_url"
         good = await flow.async_configure(step["flow_id"], info)
         assert good["type"] == "create_entry", good
         await hass.async_block_till_done()
@@ -127,17 +131,27 @@ async def run():
         ):
             hass.bus.async_fire(
                 "voluspa_result",
-                dict(
-                    source="camera.front",
-                    created=index + 1,
-                    status="failed" if expected == "failed" else "completed",
-                    faces=faces,
-                    elapsed_ms=1234,
-                ),
+                {
+                    "source": "camera.front",
+                    "created": index + 1,
+                    "status": "failed" if expected == "failed" else "completed",
+                    "faces": faces,
+                    "elapsed_ms": 1234,
+                },
             )
             await hass.async_block_till_done()
             assert hass.states.is_state("sensor.voluspa_last_camera_result", expected)
         assert hass.states.is_state("sensor.voluspa_last_camera_duration", "1234")
+        another = await flow.async_init("voluspa", context={"source": "user"})
+        assert another["reason"] in ("already_configured", "single_instance_allowed"), (
+            another
+        )
+        change = await flow.async_init(
+            "voluspa", context={"source": "reconfigure", "entry_id": entry.entry_id}
+        )
+        done = await flow.async_configure(change["flow_id"], info)
+        assert done["reason"] == "reconfigure_successful"
+        await hass.async_block_till_done()
         assert await hass.config_entries.async_unload(entry.entry_id)
         assert await hass.config_entries.async_setup(entry.entry_id)
         print(
